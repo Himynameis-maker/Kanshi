@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>学習計画</title>
+<style>
+:root{
+  --bg:#F5F6F8; --card:#FFFFFF; --ink:#1B2430; --sub:#7A8494; --line:#E3E6EB;
+  --math:#2F5BEA; --eng:#12867A; --phy:#7A4FD6; --sent:#D9822B; --vin:#C23B7A; --past:#A07A12; --warn:#C4423D;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){ --bg:#14181F; --card:#1D232C; --ink:#E9EDF3; --sub:#8D97A6; --line:#2B3340;
+    --math:#7C9BFF; --eng:#4FC3B3; --phy:#B08CFF; --sent:#F0A860; --vin:#F08AB8; --past:#E3C15A; --warn:#FF8A84; }
+}
+:root[data-theme="dark"]{ --bg:#14181F; --card:#1D232C; --ink:#E9EDF3; --sub:#8D97A6; --line:#2B3340;
+  --math:#7C9BFF; --eng:#4FC3B3; --phy:#B08CFF; --sent:#F0A860; --vin:#F08AB8; --past:#E3C15A; --warn:#FF8A84; }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);touch-action:manipulation;
+  font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
+body{height:100vh;height:100dvh;overflow:hidden;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+button:focus-visible{outline:2px solid var(--math);outline-offset:3px;border-radius:6px}
+.wrap{max-width:560px;height:100%;margin:0 auto;padding:12px 16px 16px;display:flex;flex-direction:column}
+.top,.nav,.today-link{flex:none}
+
+/* header */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:44px}
+.cal-btn{justify-self:start;width:44px;height:44px;display:grid;place-items:center;margin-left:-10px;color:var(--sub)}
+.cal-btn svg{width:24px;height:24px}
+.log-btn{justify-self:end;height:36px;padding:0 11px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--sub)}
+.log-btn:active{background:var(--line);color:var(--ink)}
+.log-overlay{position:fixed;inset:0;z-index:30;display:none;justify-content:center;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.log-overlay.open{display:flex}
+.log-panel{display:flex;flex-direction:column;width:100%;max-width:760px;min-height:0;height:100%;background:var(--bg)}
+.log-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0 12px}
+.log-title{font-size:22px;font-weight:750}
+.log-close{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;font-size:28px;color:var(--sub)}
+.log-search{width:100%;height:46px;flex:none;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;outline:none;margin-bottom:10px}
+.log-search:focus{border-color:var(--math)}
+.log-count{flex:none;font-size:12px;color:var(--sub);padding:0 2px 6px}
+.log-list{display:flex;flex:1;min-height:0;flex-direction:column;gap:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.log-item{display:grid;grid-template-columns:100px 1fr;gap:14px;padding:16px 2px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.6}
+.log-item:last-child{border-bottom:0}
+.log-date{color:var(--sub);font-variant-numeric:tabular-nums}
+.log-empty{font-size:14px;color:var(--sub);padding:22px 2px}
+body.log-open{overflow:hidden}
+.log-item{display:grid;grid-template-columns:82px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
+.log-item:last-child{border-bottom:0}
+.log-date{color:var(--sub);font-variant-numeric:tabular-nums}
+.log-empty{font-size:14px;color:var(--sub);padding:18px 0}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px}
+.arrow{width:56px;height:72px;font-size:40px;font-weight:200;color:var(--sub);line-height:1}
+.arrow:active{color:var(--ink)}
+.dateblock{text-align:center}
+.date{font-size:40px;font-weight:700;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.date small{font-size:18px;font-weight:500;color:var(--sub);margin-left:6px}
+.meta{margin-top:2px;font-size:14px;color:var(--sub)}
+.today-link{display:block;margin:2px auto 0;font-size:13px;color:var(--math);height:24px}
+
+/* 未解決の問題 */
+.issue-btn{height:34px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap;color:var(--warn);
+  background:color-mix(in srgb,#D9534F 11%,var(--card));border:1px solid color-mix(in srgb,#D9534F 32%,transparent)}
+.issue-btn:active{background:color-mix(in srgb,#D9534F 22%,var(--card))}
+.issue-item{display:block;width:100%;text-align:left;padding:14px 2px;border-bottom:1px solid var(--line)}
+.issue-item:last-child{border-bottom:0}
+.issue-item:active{background:color-mix(in srgb,var(--line) 60%,transparent)}
+.issue-date{display:flex;align-items:baseline;gap:8px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.issue-date small{font-size:12px;font-weight:500;color:var(--sub)}
+.issue-note{display:flex;align-items:baseline;gap:10px;margin-top:6px;font-size:14px;line-height:1.5}
+.issue-task{flex:none;font-size:12px;font-weight:700;color:var(--c,var(--sub))}
+.issue-text{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* tasks */
+.list{display:flex;flex-direction:column;gap:12px;margin-top:14px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:24px}
+.list>*{flex:none}
+.task{background:var(--card);border-radius:14px;padding:14px 16px 14px 20px;position:relative;overflow:hidden}
+.task::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.task.has-note{background:color-mix(in srgb,#D9534F 7%,var(--card))}
+.task.unchecked{background:color-mix(in srgb,#D9534F 20%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#D9534F 55%,transparent)}
+.task.unchecked::after{content:"未確認";position:absolute;inset:0;display:grid;place-items:center;font-size:36px;font-weight:800;letter-spacing:.2em;color:var(--warn);opacity:.26;transform:rotate(-6deg);pointer-events:none;z-index:0}
+.task-note-input,.task-note{position:relative;z-index:1}
+.task-check{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin-top:4px;font-size:15px;font-weight:600;cursor:pointer;-webkit-user-select:none;user-select:none}
+.task-check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--c);cursor:pointer}
+.task-check span{min-width:0;overflow-wrap:anywhere}
+.issue-badge{flex:none;padding:0 7px;border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);border-radius:999px;font-size:11px;font-weight:700;line-height:1.6;color:var(--warn)}
+.task{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.task-head{padding-right:22px}
+.note-mark{position:absolute;right:10px;top:10px;font-size:13px;line-height:1}
+.task-note{display:block;width:100%;min-height:34px;margin-top:9px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:17px;font-weight:400;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;text-align:left}
+.task-note-input{display:block;width:100%;height:42px;margin-top:9px;padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:20px;font-weight:400;outline:none}
+.task-note-input{-webkit-user-select:text;user-select:text}
+.task-note-input:focus{border-color:var(--math)}
+.task-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.task-name{font-size:14px;font-weight:700;color:var(--c)}
+.task-prog{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.line{display:flex;align-items:baseline;gap:10px;padding:3px 0;font-size:22px;font-weight:600;line-height:1.35}
+.line .lbl{font-size:15px;font-weight:500;color:var(--sub);min-width:3.2em}
+.line .rng{font-variant-numeric:tabular-nums}
+.line .unit{font-size:15px;font-weight:500;color:var(--sub);margin-left:-6px}
+.line .extra{font-size:15px;font-weight:500;color:var(--sub)}
+.empty{text-align:center;color:var(--sub);padding:40px 0;font-size:16px}
+.done{font-size:14px;color:var(--sub);padding:2px 0}
+
+/* calendar */
+.overlay{position:fixed;inset:0;background:rgba(10,14,20,.45);display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 16px 16px;z-index:10}
+.overlay.open{display:flex}
+.panel{background:var(--card);border-radius:16px;width:100%;max-width:380px;padding:14px 14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mhead .t{font-weight:700;font-size:17px}
+.mhead button{width:44px;height:36px;font-size:24px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.dow{font-size:12px;color:var(--sub);padding:4px 0}
+.day{aspect-ratio:1;border-radius:10px;font-size:15px;position:relative;font-variant-numeric:tabular-nums;color:var(--sub)}
+.day.in{color:var(--ink);background:color-mix(in srgb,var(--math) 8%,transparent)}
+.day.today{box-shadow:inset 0 0 0 1.5px var(--math)}
+.day.sel{background:var(--math);color:#fff}
+.day.blank{pointer-events:none}
+.hint{margin-top:10px;font-size:12px;color:var(--sub);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="cal-btn" id="calBtn" aria-label="カレンダーを開く">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+    </button>
+    <button class="issue-btn" id="issueBtn" aria-label="未解決の問題の一覧を開く" hidden></button>
+    <button class="log-btn" id="logBtn" aria-label="変更履歴を開く">変更履歴</button>
+  </div>
+
+  <div class="nav">
+    <button class="arrow" id="prev" aria-label="1日戻る">‹</button>
+    <div class="dateblock">
+      <div class="date" id="date"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+    <button class="arrow" id="next" aria-label="1日進む">›</button>
+  </div>
+  <button class="today-link" id="todayLink" hidden>今日に戻る</button>
+
+  <div class="list" id="list"></div>
+</div>
+
+<div class="log-overlay" id="logOverlay">
+  <section class="log-panel" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+    <div class="log-head">
+      <div class="log-title" id="logTitle">変更履歴</div>
+      <button class="log-close" id="logClose" aria-label="変更履歴を閉じる">×</button>
+    </div>
+    <input class="log-search" id="logSearch" type="search" placeholder="履歴を検索（日付・内容）" aria-label="変更履歴を検索" autocomplete="off">
+    <div class="log-count" id="logCount" aria-live="polite"></div>
+    <div class="log-list" id="logList"></div>
+  </section>
+</div>
+
+<div class="log-overlay" id="issueOverlay">
+  <section class="log-panel" role="dialog" aria-modal="true" aria-labelledby="issueTitle">
+    <div class="log-head">
+      <div class="log-title" id="issueTitle">未解決の問題</div>
+      <button class="log-close" id="issueClose" aria-label="未解決の問題を閉じる">×</button>
+    </div>
+    <div class="log-count" id="issueCount" aria-live="polite"></div>
+    <div class="log-list" id="issueList"></div>
+  </section>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="panel" role="dialog" aria-label="カレンダー">
+    <div class="mhead">
+      <button id="mPrev" aria-label="前の月">‹</button>
+      <div class="t" id="mTitle"></div>
+      <button id="mNext" aria-label="次の月">›</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="hint">日付を押すと、その日の予定を表示します</div>
+  </div>
+</div>
+
+<script>
+/* ============ 設定(ここを編集する) ============ */
+const TIMELINE_START = "2026-10-17"; // 全体の日数表示の基準日 (YYYY-MM-DD)
+const CHECK_START = "2026-10-16"; // この日以降の予定が、未チェックのまま翌日になると「未確認」になる (YYYY-MM-DD)
+
+// segments: 順番にこなす教材。total は総量。
+// days: 全体を何日で一周するか(量を均等割り) / perDay: 1日の固定量(余りは最終日)
+// start: そのタスクの開始日(必須) / skip: 開始時点で終わっている量
+// rotate: 日ごとに回す科目のループ(例:[["英語","物理"],["物理","数学"]])。days日間、years年分を科目ごとに循環して「1y,2y…」と表示
+const TASKS = [
+  { name:"数学", color:"--math", perDay:29, start:"2026-11-19", skip:42,
+    segments:[ { label:"数IIB", total:932, unit:"ページ" } ] },
+  { name:"数III", color:"--math", days:30, start:"2026-11-19",
+    segments:[ { label:"数III", total:717, unit:"ページ" } ] },
+  { name:"基本英文法", color:"--eng", perDay:1, start:"2026-11-19", skip:14,
+    segments:[ { label:"基本英文法", total:25, unit:"章" } ] },
+  { name:"Vintage", color:"--vin", perDay:1, start:"2026-11-19", skip:14,
+    segments:[ { label:"Vintage", total:25, unit:"章", extra:"基本英文法に準拠" } ] },
+  { name:"基本英文法 2周目", color:"--eng", perDay:1, start:"2026-12-04",
+    segments:[ { label:"基本英文法", total:25, unit:"章" } ] },
+  { name:"Vintage 2周目", color:"--vin", perDay:1, start:"2026-12-04",
+    segments:[ { label:"Vintage", total:25, unit:"章", extra:"基本英文法に準拠" } ] },
+  { name:"最短物理", color:"--phy", perDay:10, start:"2026-11-19", skip:192,
+    segments:[ { label:"最短物理", total:244, unit:"ページ" } ] },
+  { name:"英文英単語Z", color:"--sent", perDay:3, start:"2026-10-20", skip:9,
+    segments:[ { label:"英文英単語Z", total:70, unit:"", extra:"＋ 付随する英単語" } ] },
+  { name:"過去問", color:"--past", days:36, start:"2026-11-19", years:4,
+    rotate:[ ["英語","物理"], ["物理","数学"], ["数学","英語"] ] }
+];
+/* ============================================== */
+
+// 変更があったら新しいものを先頭に追加する（YYYY-MM-DD）
+const CHANGELOG = [
+  { date:"2026-12-04", text:"基本英文法とVintageの2周目を追加。どちらも1〜25章を1日1章（12/4〜12/28）。" },
+  { date:"2026-11-19", text:"【変更前のペース】数学：数IA→数IIB→数IIIの順で111p完了扱い・10p/日／英文法：219p中50p完了・10p/日／最短物理：244p中34p完了・10p/日（いずれも10/20開始）" },
+  { date:"2026-11-19", text:"英文法を「基本英文法」に改名し章単位に変更。14章まで完了扱い、15〜25章を1日1章（11/19〜11/29）。" },
+  { date:"2026-11-19", text:"Vintageを追加。基本英文法に準拠し、15〜25章を1日1章（11/19〜11/29）。" },
+  { date:"2026-11-19", text:"最短物理を193ページ始まりの1日10ページに変更。244ページで終了（11/19〜11/24）。" },
+  { date:"2026-11-19", text:"数学を数IIBのみに変更。43〜932ページを1日29ページ（11/19〜12/19）。数IAは対象から外した。" },
+  { date:"2026-11-19", text:"数IIIを追加。717ページを30日間で（11/19〜12/18）。" },
+  { date:"2026-11-19", text:"過去問を追加。英語物理→物理数学→数学英語の3日ループで36日間（11/19〜12/24）。年度は科目ごとに1y→4yを循環。" },
+    { date:"2026-10-20", text:"【変更前のペース】数学：60日・約37〜38p/日（10/15開始、12/13終了予定）／英文法：53p完了済み、残り166pを20日・約8〜9p/日（10/18開始、11/6終了予定）／最短物理：22p完了済み、残り222pを15日・約14〜15p/日（10/17開始、10/31終了予定）／英文英単語Z：1日3個・24日（10/15開始、11/7終了予定）" },
+  { date:"2026-10-20", text:"10/20を新しい開始日に変更。数学111p・英文法50p・物理34p・英単語9まで完了扱いにし、1日10ページ（英単語は3）に変更。" },
+  { date:"2026-10-17", text:"英文法を53ページまで完了扱いに変更。10/18開始・20日間（11/6終了予定）に調整。" },
+  { date:"2026-10-17", text:"未確認の対象を10/16以降の予定に変更。" },
+  { date:"2026-10-17", text:"共有メモの再読み込みを30秒ごとから5分ごとに変更し、タブに戻ったときにも読み込むようにした。" },
+  { date:"2026-10-17", text:"チェックの状態を共有メモと同じD1に保存し、端末間で共有するように変更。" },
+  { date:"2026-10-17", text:"長押しの編集欄にチェックボックスを追加。未チェックのまま翌日になった帯は赤くなり「未確認」と薄く表示され、未解決の問題に数えられる。" },
+  { date:"2026-10-17", text:"日付の上に「未解決の問題 N件」ボタンを追加。押すとメモのある日付の一覧が開き、タップでその日に移動できるように変更。" },
+  { date:"2026-10-17", text:"メモ欄の文字サイズを4px大きくした。" },
+  { date:"2026-10-17", text:"メモの閲覧は帯のタップで開閉（未記入のときは無反応）、編集は0.8秒長押しに変更。帯の欄だけスクロールできるように変更。" },
+  { date:"2026-10-17", text:"タスク帯の見出しを再タップするとメモを確実に閉じるよう修正。" },
+  { date:"2026-10-17", text:"メモ入力時の自動ズームを防ぎ、フォーカス時のスクロールを抑制。" },
+  { date:"2026-10-17", text:"メモが開いているタスク帯を再タップすると折りたためるように変更。" },
+  { date:"2026-10-17", text:"共有メモをCloudflare Pages Functions＋D1に対応。" },
+  { date:"2026-10-17", text:"科目・日付ごとのメモと自動保存を追加。" },
+  { date:"2026-10-17", text:"全科目の開始日を個別設定し、全体基準日と分離。" },
+  { date:"2026-10-17", text:"変更履歴を開いた際の検索欄への自動フォーカスを解除。" },
+  { date:"2026-10-17", text:"英文法の1〜16ページを完了扱いに設定。" },
+  { date:"2026-10-17", text:"学習計画を今日開始に変更。英文法を25日間に調整。" }
+];
+
+/* 共有メモは同一サイトのCloudflare Pages Function (/api/notes) 経由で保存 */
+const CLOUD_NOTES_ENABLED = true;
+
+const WD = ["日","月","火","水","木","金","土"];
+const $ = id => document.getElementById(id);
+const [SY,SM,SD] = TIMELINE_START.split("-").map(Number);
+const utc = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+const dayIndex = d => Math.round((utc(d) - Date.UTC(SY,SM-1,SD)) / 864e5);
+const stripTime = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const same = (a,b) => utc(a) === utc(b);
+
+const total = t => t.segments.reduce((a,s)=>a+s.total,0);
+const skipOf = t => t.skip || 0;
+const remain = t => total(t) - skipOf(t);
+const daysOf = t => t.rotate ? t.days : t.perDay ? Math.ceil(remain(t)/t.perDay) : t.days;
+const offOf = t => { const [y,m,d] = t.start.split("-").map(Number); return Math.round((Date.UTC(y,m-1,d) - Date.UTC(SY,SM-1,SD))/864e5); };
+const endOf = t => offOf(t) + daysOf(t);
+const lastDay = Math.max(...TASKS.map(endOf));
+
+function span(t, d){
+  const T = remain(t), n = daysOf(t), k = skipOf(t);
+  d -= offOf(t);
+  if (d < 0 || d >= n) return null;
+  let s, e;
+  if (t.perDay){ s = d*t.perDay; e = Math.min(T, s+t.perDay); }
+  else { s = Math.floor(T*d/n); e = Math.floor(T*(d+1)/n); }
+  s += k; e += k;
+  return e > s ? {s,e} : null;
+}
+function linesOf(t, d){
+  if (t.rotate){
+    const i = d - offOf(t), n = t.rotate.length, yrs = t.years || 4;
+    if (i < 0 || i >= t.days) return [];
+    return t.rotate[i % n].map(name => {
+      let c = 0;
+      for (let j = 0; j < i; j++) if (t.rotate[j % n].includes(name)) c++;
+      const y = c % yrs + 1;
+      return { label:name, from:y, to:y, unit:"y", extra:"" };
+    });
+  }
+  const sp = span(t, d); if (!sp) return [];
+  const out = []; let off = 0;
+  for (const g of t.segments){
+    const a = Math.max(sp.s, off), b = Math.min(sp.e, off+g.total);
+    if (b > a) out.push({ label:g.label, from:a-off+1, to:b-off, unit:g.unit||"", extra:g.extra||"" });
+    off += g.total;
+  }
+  return out;
+}
+
+let today = stripTime(new Date());
+let view = today;
+let calMonth = new Date(view.getFullYear(), view.getMonth(), 1);
+let activeNote = null;
+let noteDraft = "";
+let notePressTimer = null;
+
+const dateKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const noteKey = (task, d) => `kanshi-note:${dateKey(d)}:${task.name}`;
+const sharedNotes = new Map();
+let cloudNotesLoaded = false;
+const readNote = key => {
+  if (CLOUD_NOTES_ENABLED) return sharedNotes.get(key) || "";
+  try { return localStorage.getItem(key) || ""; } catch { return ""; }
+};
+async function loadCloudNotes(showError = true){
+  if (!CLOUD_NOTES_ENABLED) return;
+  try {
+    const response = await fetch("/api/notes", { cache: "no-store" });
+    if (!response.ok) throw new Error(`共有メモの読み込みに失敗しました (${response.status})`);
+    const rows = await response.json();
+    const fresh = new Map(), freshChecks = new Set();
+    for (const row of rows){
+      const name = row.task_name || "";
+      if (name.startsWith(CHECK_TASK_PREFIX)) freshChecks.add(`kanshi-check:${row.note_date}:${name.slice(CHECK_TASK_PREFIX.length)}`);
+      else fresh.set(`kanshi-note:${row.note_date}:${name}`, row.content || "");
+    }
+    // 編集中の入力を外部更新で上書きしない
+    if (activeNote?.mode === "edit") fresh.set(activeNote.key, sharedNotes.get(activeNote.key) || "");
+    sharedNotes.clear();
+    for (const [key, value] of fresh) sharedNotes.set(key, value);
+    sharedChecks.clear();
+    for (const k of freshChecks) sharedChecks.add(k);
+    for (const [k, on] of pendingChecks) { if (on) sharedChecks.add(k); else sharedChecks.delete(k); }
+    cloudNotesLoaded = true;
+    if (!activeNote || activeNote.mode !== "edit") render();
+  } catch (error) {
+    console.error(error);
+    if (showError) alert("共有メモを読み込めませんでした。CloudflareのD1接続とテーブル設定を確認してください。");
+  }
+}
+async function syncCloudNote(key, value, date, taskName){
+  try {
+    const response = value
+      ? await fetch("/api/notes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ date, taskName, content: value })
+        })
+      : await fetch(`/api/notes?date=${encodeURIComponent(date)}&taskName=${encodeURIComponent(taskName)}`, {
+          method: "DELETE"
+        });
+    if (!response.ok) throw new Error(`共有メモの保存に失敗しました (${response.status})`);
+  } catch (error) {
+    console.error(error);
+    alert("共有メモを保存できませんでした。ネットワークとCloudflareの設定を確認してください。");
+  }
+}
+function saveActiveNote(){
+  if (!activeNote) return;
+  const { key, date, taskName } = activeNote;
+  const value = noteDraft.trim();
+  if (CLOUD_NOTES_ENABLED) {
+    if (value) sharedNotes.set(key, value); else sharedNotes.delete(key);
+    syncCloudNote(key, value, date, taskName);
+  } else {
+    try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch {}
+  }
+  activeNote = null;
+  noteDraft = "";
+}
+function closeActiveNote(){
+  if (activeNote && activeNote.mode === "edit") saveActiveNote();
+  else { activeNote = null; noteDraft = ""; }
+}
+// 短いタップ：メモの閲覧を開閉（未記入なら何も起きない）
+function toggleTaskNote(task, date){
+  const key = noteKey(task, date);
+  if (activeNote && activeNote.key === key) { closeActiveNote(); render(); return; }
+  if (!readNote(key)) return; // 未記入なら無反応
+  if (activeNote) saveActiveNote();
+  activeNote = {key, mode: "view", taskName: task.name, date: dateKey(date)};
+  noteDraft = readNote(key);
+  render();
+}
+// 0.8秒長押し：メモの編集を開始（未記入でも同じ）
+function editTaskNote(task, date){
+  const key = noteKey(task, date);
+  if (activeNote && activeNote.key === key) {
+    if (activeNote.mode !== "edit") beginNoteEdit(key);
+    return;
+  }
+  if (activeNote) saveActiveNote();
+  activeNote = {key, mode: "edit", taskName: task.name, date: dateKey(date)};
+  noteDraft = readNote(key);
+  render();
+  const input = document.querySelector(".task-note-input");
+  if (input) { input.focus({ preventScroll: true }); input.setSelectionRange(input.value.length, input.value.length); }
+}
+function beginNoteEdit(key){
+  if (!activeNote || activeNote.key !== key) return;
+  activeNote.mode = "edit";
+  noteDraft = readNote(key);
+  render();
+  const input = document.querySelector(".task-note-input");
+  if (input) { input.focus({ preventScroll: true }); input.setSelectionRange(input.value.length, input.value.length); }
+}
+
+/* 確認チェック：未チェックのまま翌日になると「未確認」（共有メモと同じD1に、科目名の頭に __check__: を付けた行として保存） */
+const CHECK_TASK_PREFIX = "__check__:";
+const sharedChecks = new Set();
+const pendingChecks = new Map();
+const [CKY,CKM,CKD] = CHECK_START.split("-").map(Number);
+const checkStartDate = new Date(CKY, CKM-1, CKD);
+const checkKey = (task, d) => `kanshi-check:${dateKey(d)}:${task.name}`;
+const checkedMem = new Set();
+const isChecked = (task, d) => {
+  const k = checkKey(task, d);
+  if (CLOUD_NOTES_ENABLED) return sharedChecks.has(k);
+  if (checkedMem.has(k)) return true;
+  try { return localStorage.getItem(k) === "1"; } catch { return false; }
+};
+function setChecked(task, d, on){
+  const k = checkKey(task, d);
+  if (CLOUD_NOTES_ENABLED){
+    if (on) sharedChecks.add(k); else sharedChecks.delete(k);
+    pendingChecks.set(k, on);
+    syncCloudNote(k, on ? "1" : "", dateKey(d), CHECK_TASK_PREFIX + task.name)
+      .finally(() => { if (pendingChecks.get(k) === on) pendingChecks.delete(k); });
+    return;
+  }
+  if (on) checkedMem.add(k); else checkedMem.delete(k);
+  try { if (on) localStorage.setItem(k, "1"); else localStorage.removeItem(k); } catch {}
+}
+const checksReady = () => !CLOUD_NOTES_ENABLED || cloudNotesLoaded;
+const isOverdue = (task, d) => checksReady() && utc(d) >= utc(checkStartDate) && utc(d) < utc(today) && !isChecked(task, d);
+
+/* 帯：タップで閲覧の開閉、0.8秒長押しで編集 */
+const NOTE_PRESS_MS = 800;
+const NOTE_MOVE_TOL = 10;
+let press = null;
+function cancelPress(){ if (press) { clearTimeout(press.timer); press = null; } }
+function startPress(e, task, date){
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  if (e.target.closest(".task-note-input, .task-check")) return;
+  cancelPress();
+  const p = { task, date, x: e.clientX, y: e.clientY, fired: false };
+  p.timer = setTimeout(() => { p.fired = true; editTaskNote(task, date); }, NOTE_PRESS_MS);
+  press = p;
+}
+document.addEventListener("pointermove", e => {
+  if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > NOTE_MOVE_TOL) cancelPress();
+});
+document.addEventListener("pointerup", () => {
+  if (!press) return;
+  const p = press;
+  clearTimeout(p.timer);
+  press = null;
+  if (!p.fired) toggleTaskNote(p.task, p.date);
+});
+document.addEventListener("pointercancel", cancelPress);
+
+/* 未解決の問題：メモのある帯の件数表示と、日付一覧 */
+const NOTE_PREFIX = "kanshi-note:";
+function allNotes(){
+  const out = [];
+  const push = (key, content) => {
+    if (!content || !key || !key.startsWith(NOTE_PREFIX)) return;
+    const rest = key.slice(NOTE_PREFIX.length);
+    const date = rest.slice(0, 10), taskName = rest.slice(11);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !taskName) return;
+    out.push({ date, taskName, content });
+  };
+  if (CLOUD_NOTES_ENABLED) sharedNotes.forEach((v, k) => push(k, v));
+  else {
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); push(k, localStorage.getItem(k)); } } catch {}
+  }
+  return out;
+}
+function allIssues(){
+  const map = new Map();
+  for (const n of allNotes()) map.set(n.date + "\n" + n.taskName, { ...n, overdue:false });
+  if (!checksReady()) return [...map.values()];
+  for (let dt = checkStartDate; utc(dt) < utc(today); dt = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()+1)){
+    const idx = dayIndex(dt);
+    if (idx >= lastDay) break;
+    for (const t of TASKS){
+      if (!linesOf(t, idx).length || isChecked(t, dt)) continue;
+      const key = dateKey(dt) + "\n" + t.name, cur = map.get(key);
+      if (cur) cur.overdue = true;
+      else map.set(key, { date:dateKey(dt), taskName:t.name, content:"", overdue:true });
+    }
+  }
+  return [...map.values()];
+}
+const parseDateKey = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+function renderIssueButton(){
+  const n = allIssues().length;
+  const btn = $("issueBtn");
+  btn.hidden = n === 0;
+  if (n) btn.textContent = `⚠️ 未解決の問題 ${n}件`;
+  if ($("issueOverlay").classList.contains("open")) renderIssues();
+}
+function renderIssues(){
+  const list = $("issueList");
+  const notes = allIssues();
+  const byDate = new Map();
+  for (const n of notes){ if (!byDate.has(n.date)) byDate.set(n.date, []); byDate.get(n.date).push(n); }
+  const order = n => { const i = TASKS.findIndex(t => t.name === n.taskName); return i < 0 ? 999 : i; };
+  const dates = [...byDate.keys()].sort();
+  $("issueCount").textContent = notes.length ? `${notes.length}件 ・ ${dates.length}日分` : "";
+  list.innerHTML = "";
+  if (!dates.length){
+    const empty = document.createElement("div");
+    empty.className = "log-empty";
+    empty.textContent = "未解決の問題はありません。";
+    list.appendChild(empty);
+    return;
+  }
+  for (const ds of dates){
+    const dt = parseDateKey(ds);
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "issue-item";
+    const tag = same(dt, today) ? "今日" : (same(dt, view) ? "表示中" : "");
+    const head = document.createElement("span");
+    head.className = "issue-date";
+    head.innerHTML = `${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()}(${WD[dt.getDay()]})` + (tag ? `<small>${tag}</small>` : "");
+    row.appendChild(head);
+    for (const n of byDate.get(ds).sort((a,b) => order(a) - order(b))){
+      const task = TASKS.find(t => t.name === n.taskName);
+      const line = document.createElement("span");
+      line.className = "issue-note";
+      if (task) line.style.setProperty("--c", `var(${task.color})`);
+      const name = document.createElement("span");
+      name.className = "issue-task";
+      name.textContent = n.taskName;
+      const text = document.createElement("span");
+      text.className = "issue-text";
+      text.textContent = n.content;
+      line.append(name);
+      if (n.overdue){ const b = document.createElement("span"); b.className = "issue-badge"; b.textContent = "未確認"; line.append(b); }
+      if (n.content) line.append(text);
+      row.appendChild(line);
+    }
+    row.onclick = () => jumpToDate(ds);
+    list.appendChild(row);
+  }
+}
+function openIssues(){
+  if (activeNote) { saveActiveNote(); render(); }
+  renderIssues();
+  $("issueList").scrollTop = 0;
+  $("issueOverlay").classList.add("open");
+}
+function closeIssues(){ $("issueOverlay").classList.remove("open"); }
+function jumpToDate(ds){
+  if (activeNote) saveActiveNote();
+  view = parseDateKey(ds);
+  closeIssues();
+  render();
+  $("list").scrollTop = 0;
+}
+
+function render(){
+  const d = dayIndex(view);
+  $("date").innerHTML = `${view.getMonth()+1}/${view.getDate()}<small>(${WD[view.getDay()]})</small>`;
+  const isToday = same(view, today);
+  let meta;
+  if (d < 0) meta = `開始前(${SM}/${SD}から)`;
+  else if (d >= lastDay) meta = "全日程 終了";
+  else meta = `${d+1}日目 / ${lastDay}日`;
+  $("meta").textContent = (isToday ? "今日 ・ " : "") + meta;
+  $("todayLink").hidden = isToday;
+  renderIssueButton();
+
+  const list = $("list"); list.innerHTML = "";
+  let any = false;
+  for (const t of TASKS){
+    const ls = linesOf(t, d);
+    if (!ls.length) continue;
+    any = true;
+    const n = daysOf(t);
+    const el = document.createElement("div");
+    const noteId = noteKey(t, view);
+    const savedNote = readNote(noteId);
+    const isActiveNote = activeNote && activeNote.key === noteId;
+    el.className = "task" + (savedNote ? " has-note" : "") + (isOverdue(t, view) ? " unchecked" : "");
+    el.style.setProperty("--c", `var(${t.color})`);
+    el.innerHTML = `<div class="task-head"><span class="task-name">${t.name}</span><span class="task-prog">${d-offOf(t)+1} / ${n}日目</span></div>` +
+      (savedNote ? `<span class="note-mark" aria-hidden="true">⚠️</span>` : "") +
+      ls.map(l => {
+        const r = l.from === l.to ? `${l.from}` : `${l.from}〜${l.to}`;
+        return `<div class="line"><span class="lbl">${l.label}</span><span class="rng">${r}</span>` +
+          (l.unit ? `<span class="unit">${l.unit}</span>` : "") +
+          (l.extra ? `<span class="extra">${l.extra}</span>` : "") + `</div>`;
+      }).join("");
+    if (isActiveNote) {
+      if (activeNote.mode === "edit") {
+        const input = document.createElement("input");
+        input.className = "task-note-input";
+        input.type = "text";
+        input.maxLength = 500;
+        input.setAttribute("aria-label", "メモ");
+        input.value = noteDraft;
+        input.addEventListener("input", () => { noteDraft = input.value; });
+        input.addEventListener("keydown", e => {
+          if (e.key === "Enter") { e.preventDefault(); saveActiveNote(); render(); }
+          if (e.key === "Escape") { saveActiveNote(); render(); }
+        });
+        input.addEventListener("click", e => e.stopPropagation());
+        el.appendChild(input);
+        const cd = view;
+        const chk = document.createElement("label");
+        chk.className = "task-check";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = isChecked(t, cd);
+        cb.addEventListener("change", () => {
+          setChecked(t, cd, cb.checked);
+          el.classList.toggle("unchecked", isOverdue(t, cd));
+          renderIssueButton();
+        });
+        const lab = document.createElement("span");
+        lab.textContent = "確認済み";
+        chk.append(cb, lab);
+        el.appendChild(chk);
+      } else {
+        const note = document.createElement("button");
+        note.type = "button";
+        note.className = "task-note";
+        note.textContent = savedNote;
+        note.setAttribute("aria-label", "メモ。タップで閉じる、0.8秒長押しで編集");
+        el.appendChild(note);
+      }
+    }
+    const viewDate = view;
+    el.addEventListener("pointerdown", e => startPress(e, t, viewDate));
+    el.addEventListener("contextmenu", e => e.preventDefault());
+    list.appendChild(el);
+  }
+  if (!any){
+    list.innerHTML = `<div class="empty">${d < 0 ? "まだ開始前です" : "この日の予定はありません"}</div>`;
+  } else {
+    const finished = TASKS.filter(t => d >= endOf(t)).map(t => t.name);
+    if (finished.length){
+      const f = document.createElement("div");
+      f.className = "done"; f.textContent = "一周済み: " + finished.join("・");
+      list.appendChild(f);
+    }
+  }
+}
+
+document.addEventListener("click", e => {
+  if (activeNote && !e.target.closest(".task")) {
+    saveActiveNote();
+    render();
+  }
+});
+
+function shift(n){
+  if (activeNote) saveActiveNote();
+  view = new Date(view.getFullYear(), view.getMonth(), view.getDate()+n);
+  render();
+}
+$("prev").onclick = () => shift(-1);
+$("next").onclick = () => shift(1);
+$("todayLink").onclick = () => { view = today; render(); };
+
+/* 変更履歴 */
+function renderLog(){
+  const list = $("logList");
+  const query = $("logSearch").value.trim().toLocaleLowerCase();
+  list.innerHTML = "";
+  const newestFirst = [...CHANGELOG].sort((a,b) => b.date.localeCompare(a.date));
+  const filtered = newestFirst.filter(item =>
+    (item.date + " " + item.text).toLocaleLowerCase().includes(query)
+  );
+  $("logCount").textContent = query ? `${filtered.length}件 / 全${CHANGELOG.length}件` : `${CHANGELOG.length}件`;
+  if (!filtered.length){
+    const empty = document.createElement("div");
+    empty.className = "log-empty";
+    empty.textContent = CHANGELOG.length ? "一致する履歴がありません。" : "まだ変更履歴はありません。";
+    list.appendChild(empty);
+    return;
+  }
+  for (const item of filtered){
+    const row = document.createElement("div");
+    row.className = "log-item";
+    const date = document.createElement("div");
+    date.className = "log-date";
+    date.textContent = item.date;
+    const detail = document.createElement("div");
+    detail.textContent = item.text;
+    row.append(date, detail);
+    list.appendChild(row);
+  }
+}
+let logScrollY = 0;
+function openLog(){
+  logScrollY = window.scrollY;
+  document.body.classList.add("log-open");
+  document.body.style.position = "fixed";
+  document.body.style.top = `-${logScrollY}px`;
+  document.body.style.width = "100%";
+  $("logSearch").value = "";
+  renderLog();
+  $("logList").scrollTop = 0;
+  $("logOverlay").classList.add("open");
+}
+function closeLog(){
+  $("logOverlay").classList.remove("open");
+  document.body.classList.remove("log-open");
+  document.body.style.position = "";
+  document.body.style.top = "";
+  document.body.style.width = "";
+  window.scrollTo(0, logScrollY);
+}
+$("issueBtn").onclick = openIssues;
+$("issueClose").onclick = closeIssues;
+$("logBtn").onclick = openLog;
+$("logClose").onclick = closeLog;
+$("logSearch").addEventListener("input", () => { renderLog(); $("logList").scrollTop = 0; });
+
+/* カレンダー */
+function renderCal(){
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  $("mTitle").textContent = `${y}年${m+1}月`;
+  const g = $("grid"); g.innerHTML = WD.map(w=>`<div class="dow">${w}</div>`).join("");
+  const first = new Date(y,m,1).getDay(), count = new Date(y,m+1,0).getDate();
+  for (let i=0;i<first;i++) g.insertAdjacentHTML("beforeend",`<div class="day blank"></div>`);
+  for (let day=1; day<=count; day++){
+    const dt = new Date(y,m,day), idx = dayIndex(dt);
+    const b = document.createElement("button");
+    b.className = "day" + (idx>=0 && idx<lastDay ? " in":"") + (same(dt,today)?" today":"") + (same(dt,view)?" sel":"");
+    b.textContent = day;
+    b.onclick = () => { view = dt; render(); closeCal(); };
+    g.appendChild(b);
+  }
+}
+function openCal(){ calMonth = new Date(view.getFullYear(), view.getMonth(), 1); renderCal(); $("overlay").classList.add("open"); }
+function closeCal(){ $("overlay").classList.remove("open"); }
+$("calBtn").onclick = openCal;
+$("overlay").onclick = e => { if (e.target === $("overlay")) closeCal(); };
+$("mPrev").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()-1, 1); renderCal(); };
+$("mNext").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()+1, 1); renderCal(); };
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeCal(); closeLog(); closeIssues(); }
+  if (!$("overlay").classList.contains("open") && !$("issueOverlay").classList.contains("open")){
+    if (e.key === "ArrowLeft") shift(-1);
+    if (e.key === "ArrowRight") shift(1);
+  }
+});
+
+/* 日付が変わったら自動で更新(「今日」を見ている場合のみ追従) */
+function tick(){
+  const now = stripTime(new Date());
+  if (!same(now, today)){
+    const following = same(view, today);
+    today = now;
+    if (following) view = now;
+    render();
+  }
+}
+setInterval(tick, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+
+if (CLOUD_NOTES_ENABLED) {
+  // 読み込み回数の節約：5分ごと＋タブに戻ったとき（前回から30秒以上あいていれば）
+  const POLL_MS = 5 * 60 * 1000, FOCUS_MIN_MS = 30000;
+  let lastLoad = Date.now();
+  const refreshNotes = minGap => {
+    if (document.hidden || Date.now() - lastLoad < minGap) return;
+    lastLoad = Date.now();
+    loadCloudNotes(false);
+  };
+  loadCloudNotes().finally(() => render());
+  setInterval(() => refreshNotes(0), POLL_MS);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshNotes(FOCUS_MIN_MS); });
+} else {
+  render();
+}
+</script>
+</body>
+</html>
